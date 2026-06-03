@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Highlighter } from 'shiki'
+import type { Ref } from 'vue'
 import type { RendererFactoryOptions, RendererFactoryResult, RendererType, RendererUpdatePayload } from './renderer/types'
 import { toRefs, useLocalStorage } from '@vueuse/core'
 import { createHighlighter } from 'shiki'
@@ -11,6 +12,7 @@ import { CodeToTokenTransformStream } from '../../src'
 import { generateRandomTextStream } from '../../test/utils'
 import { vueAfter, vueBefore } from './fixture'
 import { createRendererReact } from './renderer/react'
+import { createRendererSolid } from './renderer/solid'
 import { createRendererVue } from './renderer/vue'
 
 const defaultOptions = {
@@ -22,7 +24,7 @@ const defaultOptions = {
   rendererType: 'vue' as RendererType,
 }
 
-const options = useLocalStorage('shiki-stream-options', defaultOptions, { mergeDefaults: true })
+const options = useLocalStorage('shiki-stream-options', defaultOptions, { mergeDefaults: true }) as Ref<typeof defaultOptions>
 
 const {
   theme,
@@ -96,9 +98,9 @@ function rendererUpdate() {
       case 'react':
         renderer = createRendererReact(rendererOptions)
         break
-      // case 'solid':
-      //   renderer = createRendererSolid(rendererOptions)
-      //   break
+      case 'solid':
+        renderer = createRendererSolid(rendererOptions)
+        break
       // case 'svelte':
       //   renderer = createRendererSvelte(rendererOptions)
       //   break
@@ -285,10 +287,10 @@ watch(
             <option value="react">
               React Renderer
             </option>
-            <!-- <option value="solid">
+            <option value="solid">
               Solid Renderer
             </option>
-            <option value="svelte">
+            <!-- <option value="svelte">
               Svelte Renderer
             </option>
             <option value="web-component">
